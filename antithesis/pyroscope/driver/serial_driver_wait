@@ -1,0 +1,4 @@
+#!/bin/sh
+# Keeps the timeline running; the drivers do all the work.
+sleep 30
+exit 0

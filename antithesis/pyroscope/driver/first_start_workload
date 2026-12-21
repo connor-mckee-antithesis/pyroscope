@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs once at the start of every timeline, after setup complete. Both driver
+# containers share this test template and the /workload volume, so whichever
+# container Antithesis picks starts both drivers.
+touch /workload/active

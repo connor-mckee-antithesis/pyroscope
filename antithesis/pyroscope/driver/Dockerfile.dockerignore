@@ -1,0 +1,7 @@
+**
+!api/go.mod
+!api/go.sum
+!api/gen
+!api/*.go
+!antithesis/pyroscope/driver
+**/*_test.go

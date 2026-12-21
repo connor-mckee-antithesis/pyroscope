@@ -1,0 +1,32 @@
+# Local-loop overrides: Go coverage builds of the nodes, and SDK output files
+# for the drivers. Used by ../scripts/local-run.sh; never launched.
+services:
+  pyro1:
+    image: pyroscope-antithesis:coverage
+    environment:
+      GOCOVERDIR: /coverage
+    volumes:
+      - bucket:/bucket
+      - coverage:/coverage
+  pyro2:
+    image: pyroscope-antithesis:coverage
+    environment:
+      GOCOVERDIR: /coverage
+    volumes:
+      - bucket:/bucket
+      - coverage:/coverage
+  pyro3:
+    image: pyroscope-antithesis:coverage
+    environment:
+      GOCOVERDIR: /coverage
+    volumes:
+      - bucket:/bucket
+      - coverage:/coverage
+  driver-write:
+    environment:
+      ANTITHESIS_SDK_LOCAL_OUTPUT: /tmp/sdk.jsonl
+  driver-read:
+    environment:
+      ANTITHESIS_SDK_LOCAL_OUTPUT: /tmp/sdk.jsonl
+volumes:
+  coverage:

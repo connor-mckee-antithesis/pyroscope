@@ -1,0 +1,149 @@
+# Pyroscope v2 (segment-writer/metastore) cluster: three nodes, each running
+# -target=all, sharing one filesystem bucket. Two fault-excluded drivers:
+# driver-write tests the write path, driver-read tests the read path.
+# Images are built by ../scripts/build.sh.
+# -log.level=warn: at info, every query logs four or five lines, and the read
+# driver's query rate put log output at ~5x the platform's recommended limit.
+x-pyroscope: &pyroscope
+  image: pyroscope-antithesis:latest
+  platform: linux/amd64
+  volumes:
+    - bucket:/bucket
+
+x-driver: &driver
+  image: pyroscope-antithesis-driver:latest
+  platform: linux/amd64
+  volumes:
+    - workload:/workload
+
+services:
+  pyro1:
+    <<: *pyroscope
+    container_name: pyro1
+    hostname: pyro1
+    command:
+      - "-target=all"
+      - "-architecture.storage=v2"
+      - "-auth.multitenancy-enabled=true"
+      - "-self-profiling.disable-push=true"
+      - "-usage-stats.enabled=false"
+      - "-tracing.enabled=false"
+      - "-log.level=warn"
+      - "-storage.backend=filesystem"
+      - "-storage.filesystem.dir=/bucket"
+      - "-memberlist.nodename=pyro1"
+      - "-memberlist.join=pyro1:7946"
+      - "-memberlist.join=pyro2:7946"
+      - "-memberlist.join=pyro3:7946"
+      - "-memberlist.leave-timeout=1s"
+      - "-metastore.address=pyro1:9095/pyro1,pyro2:9095/pyro2,pyro3:9095/pyro3"
+      - "-metastore.min-ready-duration=0"
+      - "-metastore.data-dir=/var/lib/pyroscope/metastore/data"
+      - "-metastore.raft.dir=/var/lib/pyroscope/metastore/raft"
+      - "-metastore.raft.snapshots-dir=/var/lib/pyroscope/metastore/snapshots"
+      - "-metastore.raft.bind-address=0.0.0.0:9099"
+      - "-metastore.raft.advertise-address=pyro1:9099"
+      - "-metastore.raft.server-id=pyro1"
+      - "-metastore.raft.bootstrap-peers=pyro1:9099/pyro1"
+      - "-metastore.raft.bootstrap-peers=pyro2:9099/pyro2"
+      - "-metastore.raft.bootstrap-peers=pyro3:9099/pyro3"
+      - "-metastore.raft.bootstrap-expect-peers=3"
+      - "-segment-writer.min-ready-duration=0"
+      - "-segment-writer.lifecycler.ID=pyro1"
+      - "-distributor.ring.instance-id=pyro1"
+      - "-distributor.ring.heartbeat-period=1s"
+      - "-query-frontend.instance-addr=pyro1"
+
+  pyro2:
+    <<: *pyroscope
+    container_name: pyro2
+    hostname: pyro2
+    command:
+      - "-target=all"
+      - "-architecture.storage=v2"
+      - "-auth.multitenancy-enabled=true"
+      - "-self-profiling.disable-push=true"
+      - "-usage-stats.enabled=false"
+      - "-tracing.enabled=false"
+      - "-log.level=warn"
+      - "-storage.backend=filesystem"
+      - "-storage.filesystem.dir=/bucket"
+      - "-memberlist.nodename=pyro2"
+      - "-memberlist.join=pyro1:7946"
+      - "-memberlist.join=pyro2:7946"
+      - "-memberlist.join=pyro3:7946"
+      - "-memberlist.leave-timeout=1s"
+      - "-metastore.address=pyro1:9095/pyro1,pyro2:9095/pyro2,pyro3:9095/pyro3"
+      - "-metastore.min-ready-duration=0"
+      - "-metastore.data-dir=/var/lib/pyroscope/metastore/data"
+      - "-metastore.raft.dir=/var/lib/pyroscope/metastore/raft"
+      - "-metastore.raft.snapshots-dir=/var/lib/pyroscope/metastore/snapshots"
+      - "-metastore.raft.bind-address=0.0.0.0:9099"
+      - "-metastore.raft.advertise-address=pyro2:9099"
+      - "-metastore.raft.server-id=pyro2"
+      - "-metastore.raft.bootstrap-peers=pyro1:9099/pyro1"
+      - "-metastore.raft.bootstrap-peers=pyro2:9099/pyro2"
+      - "-metastore.raft.bootstrap-peers=pyro3:9099/pyro3"
+      - "-metastore.raft.bootstrap-expect-peers=3"
+      - "-segment-writer.min-ready-duration=0"
+      - "-segment-writer.lifecycler.ID=pyro2"
+      - "-distributor.ring.instance-id=pyro2"
+      - "-distributor.ring.heartbeat-period=1s"
+      - "-query-frontend.instance-addr=pyro2"
+
+  pyro3:
+    <<: *pyroscope
+    container_name: pyro3
+    hostname: pyro3
+    command:
+      - "-target=all"
+      - "-architecture.storage=v2"
+      - "-auth.multitenancy-enabled=true"
+      - "-self-profiling.disable-push=true"
+      - "-usage-stats.enabled=false"
+      - "-tracing.enabled=false"
+      - "-log.level=warn"
+      - "-storage.backend=filesystem"
+      - "-storage.filesystem.dir=/bucket"
+      - "-memberlist.nodename=pyro3"
+      - "-memberlist.join=pyro1:7946"
+      - "-memberlist.join=pyro2:7946"
+      - "-memberlist.join=pyro3:7946"
+      - "-memberlist.leave-timeout=1s"
+      - "-metastore.address=pyro1:9095/pyro1,pyro2:9095/pyro2,pyro3:9095/pyro3"
+      - "-metastore.min-ready-duration=0"
+      - "-metastore.data-dir=/var/lib/pyroscope/metastore/data"
+      - "-metastore.raft.dir=/var/lib/pyroscope/metastore/raft"
+      - "-metastore.raft.snapshots-dir=/var/lib/pyroscope/metastore/snapshots"
+      - "-metastore.raft.bind-address=0.0.0.0:9099"
+      - "-metastore.raft.advertise-address=pyro3:9099"
+      - "-metastore.raft.server-id=pyro3"
+      - "-metastore.raft.bootstrap-peers=pyro1:9099/pyro1"
+      - "-metastore.raft.bootstrap-peers=pyro2:9099/pyro2"
+      - "-metastore.raft.bootstrap-peers=pyro3:9099/pyro3"
+      - "-metastore.raft.bootstrap-expect-peers=3"
+      - "-segment-writer.min-ready-duration=0"
+      - "-segment-writer.lifecycler.ID=pyro3"
+      - "-distributor.ring.instance-id=pyro3"
+      - "-distributor.ring.heartbeat-period=1s"
+      - "-query-frontend.instance-addr=pyro3"
+
+  driver-write:
+    <<: *driver
+    container_name: driver-write
+    hostname: driver-write
+    environment:
+      DRIVER_MODE: write
+      PYROSCOPE_URLS: http://pyro1:4040,http://pyro2:4040,http://pyro3:4040
+
+  driver-read:
+    <<: *driver
+    container_name: driver-read
+    hostname: driver-read
+    environment:
+      DRIVER_MODE: read
+      PYROSCOPE_URLS: http://pyro1:4040,http://pyro2:4040,http://pyro3:4040
+
+volumes:
+  bucket:
+  workload:

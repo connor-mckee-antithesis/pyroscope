@@ -1,0 +1,10 @@
+# The build context is the repository root; send only what the Go build needs.
+**
+!go.mod
+!go.sum
+!api
+!cmd
+!pkg
+!ui/*.go
+**/*_test.go
+**/testdata
